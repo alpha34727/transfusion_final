@@ -13,20 +13,23 @@ document.getElementById("q").placeholder = SITE.searchPlaceholder || "搜尋…"
 
 /* ===== 檢視切換 ===== */
 let VIEW=null; try{ VIEW=localStorage.getItem(SITE.key+"View"); }catch(e){}
-if(VIEW!=="map"&&VIEW!=="list"&&VIEW!=="focus") VIEW = innerWidth<700 ? "list" : "map";   // 手機預設用清單
+if(VIEW!=="map"&&VIEW!=="list"&&VIEW!=="focus"&&VIEW!=="cram") VIEW = innerWidth<700 ? "list" : "map";   // 手機預設用清單
 function setView(v){
   VIEW=v; document.body.dataset.view=v;
   document.getElementById("viewMap").classList.toggle("on",v==="map");
   document.getElementById("viewList").classList.toggle("on",v==="list");
   document.getElementById("viewFocus").classList.toggle("on",v==="focus");
+  document.getElementById("viewCram").classList.toggle("on",v==="cram");
   try{ localStorage.setItem(SITE.key+"View",v);}catch(e){}
   if(v==="map"){ renderMap(); if(!mmReady){ mmReady=true; fit(); } }
   if(v==="focus") renderFocus();
+  if(v==="cram") renderCram();
   route();
 }
 document.getElementById("viewMap").onclick=()=>setView("map");
 document.getElementById("viewList").onclick=()=>setView("list");
 document.getElementById("viewFocus").onclick=()=>setView("focus");
+document.getElementById("viewCram").onclick=()=>setView("cram");
 // --hh：版頭高度；--tb：手機底部分頁列高度（桌機為 0）。心智圖、重點頁的高度都扣掉這兩個
 const segEl=document.querySelector(".seg");
 const setHH=()=>{
@@ -45,7 +48,7 @@ function go(id){
 function route(force, clear){
   let id = typeof force==="string" ? force : "";
   if(!id && !clear){ try{ id = decodeURIComponent(location.hash.slice(1)); }catch(e){} }
-  if(VIEW==="focus") return;
+  if(VIEW==="focus"||VIEW==="cram") return;
   if(VIEW==="map"){
     if(id && byId[id]) openDrawer(id); else if(drawer.classList.contains("open")) closeDrawer();
     return;
